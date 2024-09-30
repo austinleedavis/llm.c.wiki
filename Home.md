@@ -45,21 +45,23 @@ git clone https://github.com/NVIDIA/cudnn-frontend.git
 # install MPI (optional, if you intend to use multiple GPUs)
 sudo apt install openmpi-bin openmpi-doc libopenmpi-dev
 
-# tokenize the FineWeb dataset 10B tokens sample (takes ~1 hour, get lunch?)
-# writes ~19GB of raw GPT-2 tokens to dev/data/fineweb10B
-# and ~46GB in ~/.cache/huggingface/datasets/HuggingFaceFW___fineweb
-git clone https://github.com/karpathy/llm.c.git
+# tokenize the lichess_uci dataset tokens sample (takes ~1 hour, get lunch?)
+# writes ~5.6GB of raw GPT-2 tokens to 'dev/data/lichess_uci/00000000000000000010000/'
+# If you use different/additional lichess_uci months, the folder name change accordingly
+# the -f option filters the data to only games with promotion tokens
+# since it streams the dataset, it doesn't take up space in the huggingface cache
+git clone https://github.com/austinleedavis/llm.c.git
 cd llm.c
-python dev/data/fineweb.py --version 10B
+python dev/data/lichess_uci.py -f --v 202201-moves
 
 # compile llm.c (mixed precision, with cuDNN flash-attention)
 # first compilation is ~1 minute, mostly due to cuDNN
-make train_gpt2cu USE_CUDNN=1
+make train_chesscu USE_CUDNN=1
 
 # train on a single GPU
-./train_gpt2cu \
-    -i "dev/data/fineweb10B/fineweb_train_*.bin" \
-    -j "dev/data/fineweb10B/fineweb_val_*.bin" \
+./train_chesscu \
+    -i "dev/data/lichess_uci/00000000000000000010000/lichess_uci_train_*.bin" \
+    -j "dev/data/lichess_uci/00000000000000000010000/lichess_uci_train_*.bin" \
     -o log124M \
     -e "d12" \
     -b 64 -t 1024 \
@@ -75,7 +77,7 @@ make train_gpt2cu USE_CUDNN=1
     -h 1
 
 # if you have multiple GPUs (e.g. 8), simply prepend the mpi command, e.g.:
-# mpirun -np 8 ./train_gpt2cu \ ... (the rest of the args are same)
+# mpirun -np 8 ./train_chesscu \ ... (the rest of the args are same)
 ```
 
 **Args guide.** A lot of these hyperparameters follow the [GPT-3 paper](https://arxiv.org/abs/2005.14165) instead of the GPT-2 paper, because it was a lot more detailed. Args explanation:
