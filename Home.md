@@ -1,7 +1,7 @@
 Now here is the shortest path to reproducing this result yourself. You'll need a GPU. I like and run my work on [Lambda labs](https://lambdalabs.com) (who graciously sponsors in llm.c development), though the inventory can be limited at times. Many other providers exist and you can use the Discussion below for tips and tricks around this. Here is the example process for a Linux x86 64bit Ubuntu 22.04 with CUDA 12 (this is somewhere around the current, default "modern" configuration). If you're on a different system, the comments and discussion in the main [README file](https://github.com/karpathy/llm.c) might be helpful.
 
 ```shell
-# install the latest CUDA driver. 
+# install the latest CUDA driver. I'm using nvidia-560.35.03. 
 sudo apt-get install nvidia-open
 
 
