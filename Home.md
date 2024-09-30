@@ -64,7 +64,7 @@ make train_chesscu USE_CUDNN=1
     -j "dev/data/lichess_uci/00000000000000000010000/lichess_uci_train_*.bin" \
     -o log124M \
     -e "d12" \
-    -b 64 -t 1024 \
+    -b 64 -t 512 \
     -d 524288 \
     -r 1 \
     -z 1 \
@@ -85,11 +85,11 @@ make train_chesscu USE_CUDNN=1
 
     * `-o` is the output directory to write logs and checkpoints into
 
-    * `-e "d12"` asks to initialize, a depth 12 GPT-2 model from scratch
+    * `-e "d12"` asks to initialize, a depth 12 GPT-2 model from scratch. 
 
     * `-b 64` sets the micro-batch size to 64 . If you are running out of memory, decrease this value, e.g. try 32, 16, 8, all the way down to 1 potentially.
 
-    * `-t 1024` sets the maximum sequence length to 1024, as GPT-2 did
+    * `-t 512` sets the maximum sequence length to 512. GPT-2 used 1024, but <99.7% of chess games are less than 512 tokens long.
 
     * `-d 524288` requests that the total batch size per single update be ~0.5M tokens. The code will take this desired batch size and calculate the needed gradient accumulation "inner loop" steps of the optimization. For example on 8 GPUs, at -b 64 and -t 1024, every microbatch is doing exactly 8 X 64 X 1024 = 524288 tokens, so there is no need for gradient accumulation. But if we we only have 1 GPU, then the code will set it to 8, and do an inner loop of 8 iterations to add up to this "total batch size" per step. While the batch size used to train GPT-2 is unknown, this number ~0.5M comes from the GPT-3 paper table, for this model size.
 
