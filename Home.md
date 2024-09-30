@@ -73,8 +73,7 @@ make train_chesscu USE_CUDNN=1
     -q 0.0 \
     -u 700 \
     -n 5000 \
-    -v 250 -s 20000 \
-    -h 1
+    -v 250 -s 20000 
 
 # if you have multiple GPUs (e.g. 8), simply prepend the mpi command, e.g.:
 # mpirun -np 8 ./train_chesscu \ ... (the rest of the args are same)
